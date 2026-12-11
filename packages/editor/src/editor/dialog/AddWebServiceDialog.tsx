@@ -13,7 +13,6 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-  useDialogHotkeys,
   useHotkeys,
   type DataTableFeatures,
   type MessageData
@@ -27,14 +26,14 @@ import { useAppContext } from '../../context/AppContext';
 import { useKnownHotkeys } from '../../utils/useKnownHotkeys';
 import { useValidateKey } from './useValidateKey';
 
-const DIALOG_HOTKEY_IDS = ['addWebServiceDialog'];
+export const ADD_DIALOG_HOTKEY_IDS = ['addWebServiceDialog'];
 
 export const AddWebServiceDialog = ({ table, children }: { table: Table<DataTableFeatures, WebServiceData>; children: ReactNode }) => {
-  const { open, onOpenChange } = useDialogHotkeys(DIALOG_HOTKEY_IDS);
+  const { addDialogOpen, onAddDialogOpenChange } = useAppContext();
   const { addWebService: shortcut } = useKnownHotkeys();
-  useHotkeys(shortcut.hotkey, () => onOpenChange(true), { scopes: ['global'], keyup: true, enabled: !open });
+  useHotkeys(shortcut.hotkey, () => onAddDialogOpenChange(true), { scopes: ['global'], keyup: true, enabled: !addDialogOpen });
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={addDialogOpen} onOpenChange={onAddDialogOpenChange}>
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -44,7 +43,7 @@ export const AddWebServiceDialog = ({ table, children }: { table: Table<DataTabl
         </Tooltip>
       </TooltipProvider>
       <DialogContent onCloseAutoFocus={e => e.preventDefault()}>
-        <AddDialogContent table={table} closeDialog={() => onOpenChange(false)} />
+        <AddDialogContent table={table} closeDialog={() => onAddDialogOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );
@@ -87,7 +86,7 @@ const AddDialogContent = ({ table, closeDialog }: { table: Table<DataTableFeatur
     setSelectedIndex(data.length);
   };
 
-  const enter = useHotkeys<HTMLDivElement>(['Enter', 'mod+Enter'], addWebService, { scopes: DIALOG_HOTKEY_IDS, enableOnFormTags: true });
+  const enter = useHotkeys<HTMLDivElement>(['Enter', 'mod+Enter'], addWebService, { scopes: ADD_DIALOG_HOTKEY_IDS, enableOnFormTags: true });
 
   return (
     <BasicDialogContent
