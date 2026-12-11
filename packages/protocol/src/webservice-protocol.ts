@@ -66,4 +66,6 @@ export interface WebServiceNotificationTypes {
 export interface WebServiceOnNotificationTypes {
   dataChanged: void;
   validationChanged: void;
+  selectElement: string;
+  openAdd: void;
 }

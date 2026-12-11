@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 import { AddWebServiceDialog } from '../page-objects/AddWebServiceDialog';
 import { WebServiceEditor } from '../page-objects/WebServiceEditor';
 
@@ -98,6 +98,48 @@ test('generate service', async ({ page }) => {
   expect(await msg).toContain('"clientName":"personService"');
   expect(await msg).toContain('"wsdlUrl":"http://example.com/service?wsdl"');
   expect(await msg).toContain('"namespace":"com.example.service.client"');
+});
+
+test.describe('notifications', () => {
+  const setupWebSocket = async (page: Page) => {
+    let socket: WebSocketRoute | undefined;
+    await page.routeWebSocket(/ivy-webservice-lsp/, ws => {
+      ws.connectToServer();
+      socket = ws;
+    });
+    const editor = await WebServiceEditor.openWebService(page);
+    if (!socket) {
+      throw new Error('Failed to establish WebSocket connection');
+    }
+    return { editor, socket };
+  };
+
+  test('selectElement', async ({ page }) => {
+    const { editor, socket } = await setupWebSocket(page);
+    await editor.main.table.expectToHaveNoSelection();
+    await expect(editor.detail.header).toHaveText('Web Service');
+    socket.send(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        method: 'selectElement',
+        params: 'personService'
+      })
+    );
+    await expect(editor.detail.header).toHaveText('personService');
+  });
+
+  test('openAdd', async ({ page }) => {
+    const { socket } = await setupWebSocket(page);
+    const dialog = new AddWebServiceDialog(page);
+    await expect(dialog.locator).toBeHidden();
+    socket.send(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        method: 'openAdd'
+      })
+    );
+    await expect(dialog.locator).toBeVisible();
+  });
 });
 
 const consoleLog = async (page: Page) => {

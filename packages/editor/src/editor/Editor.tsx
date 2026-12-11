@@ -6,6 +6,7 @@ import {
   ResizablePanel,
   Spinner,
   useDefaultLayout,
+  useDialogHotkeys,
   useHistoryData,
   useHotkeys,
   type Unary
@@ -20,16 +21,18 @@ import { AppProvider } from '../context/AppContext';
 import { useClient } from '../context/ClientContext';
 import { genQueryKey } from '../query/query-client';
 import { useKnownHotkeys } from '../utils/useKnownHotkeys';
+import { ADD_DIALOG_HOTKEY_IDS } from './dialog/AddWebServiceDialog';
 import { ErrorFallback } from './main/ErrorFallback';
 import { Main } from './main/Main';
 import { WebServiceToolbar } from './main/WebServiceToolbar';
 import { Sidebar } from './sidebar/Sidebar';
 
-export type WebServiceEditorProps = { context: WebServiceContext; directSave?: boolean };
+export type WebServiceEditorProps = { context: WebServiceContext; directSave?: boolean; onReady?: () => void };
 
-export const Editor = ({ context, directSave }: WebServiceEditorProps) => {
+export const Editor = ({ context, directSave, onReady }: WebServiceEditorProps) => {
   const { t } = useTranslation();
   const [selectedIndex, setSelectedIndex] = useState(-1);
+  const { open: addDialogOpen, onOpenChange: onAddDialogOpenChange } = useDialogHotkeys(ADD_DIALOG_HOTKEY_IDS);
   const [detail, setDetail] = useState(true);
   const [initialData, setInitialData] = useState<Array<WebServiceData> | undefined>(undefined);
   const history = useHistoryData<Array<WebServiceData>>();
@@ -63,15 +66,20 @@ export const Editor = ({ context, directSave }: WebServiceEditorProps) => {
   useEffect(() => {
     const validationDispose = client.onValidationChanged(() => queryClient.invalidateQueries({ queryKey: queryKeys.validation(context) }));
     const dataDispose = client.onDataChanged(() => queryClient.invalidateQueries({ queryKey: queryKeys.data(context) }));
+    const selectElementDispose = client.onSelectElement(key => setSelectedIndex(data?.data.findIndex(ws => ws.key === key) ?? -1));
+    const addDialogOpenChangeDispose = client.onOpenAdd(() => onAddDialogOpenChange(true));
     return () => {
       validationDispose.dispose();
       dataDispose.dispose();
+      selectElementDispose.dispose();
+      addDialogOpenChangeDispose.dispose();
     };
-  }, [client, context, queryClient, queryKeys]);
+  }, [client, context, queryClient, queryKeys, data?.data, onAddDialogOpenChange]);
 
   if (data?.data !== undefined && initialData === undefined) {
     setInitialData(data.data);
     history.push(data.data);
+    onReady?.();
   }
 
   const mutation = useMutation({
@@ -125,6 +133,8 @@ export const Editor = ({ context, directSave }: WebServiceEditorProps) => {
         setData: mutation.mutate,
         selectedIndex,
         setSelectedIndex,
+        addDialogOpen,
+        onAddDialogOpenChange,
         context: data.context,
         history,
         validations,
