@@ -6,7 +6,7 @@
  */
 
 export type Severity = ("INFO" | "WARNING" | "ERROR")
-export type RestClientPropertyType = 'STRING' | 'PASSWORD';
+export type RestClientPropertyType = "STRING" | "PASSWORD";
 
 export interface Webservices {
   boolean: boolean;
@@ -40,10 +40,10 @@ export interface WebServiceContext {
   project: string;
 }
 export interface ValidationResult {
+  code: string;
   message: string;
   path: string;
   severity: Severity;
-  code: string;
   url: string;
 }
 export interface WebServiceEditorData {
@@ -96,6 +96,7 @@ export interface WsdlSpec {
 }
 export interface WsPropertyMeta {
   defaultValue: string;
+  deprecated: boolean;
   description: string;
   examples: string[];
   property: string;
