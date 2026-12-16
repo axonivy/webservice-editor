@@ -7,29 +7,35 @@ import { useBrowserData } from './browser-data';
 
 export const PROPERTIES_BROWSER_ID = 'Properties';
 
+type WsPropertyMetaWithOptionalDeprecated = Omit<WsPropertyMeta, 'deprecated'> & { deprecated?: boolean };
+
 export const usePropertiesBrowser = (initialSearch: string): Browser => {
+  const { t } = useTranslation();
   const meta = useMeta('meta/properties/all', undefined);
-  const properties = useBrowserData(meta, propertiesToBrowserNode);
+  const properties = useBrowserData(meta, prop => propertiesToBrowserNode(prop, t('label.deprecated')));
   const browser = useBrowser(properties, { initialSearch });
   return {
     name: PROPERTIES_BROWSER_ID,
     icon: IvyIcons.ChangeType,
     browser,
-    infoProvider: row => <PropertyInfo property={row?.original.data as WsPropertyMeta} />,
-    applyModifier: row => ({ value: row?.original.value ?? '' })
+    infoProvider: row => <PropertyInfo property={row?.original.data as WsPropertyMetaWithOptionalDeprecated} />,
+    applyModifier: row => ({ value: (row?.original.data as WsPropertyMeta | undefined)?.property ?? row?.original.value ?? '' })
   };
 };
 
-const propertiesToBrowserNode = (prop: WsPropertyMeta): BrowserNode<WsPropertyMeta> => {
+export const propertiesToBrowserNode = (prop: WsPropertyMeta, deprecatedLabel: string): BrowserNode<WsPropertyMeta> => {
+  const description = prop.description ?? '';
+  const isDeprecated = (prop as WsPropertyMetaWithOptionalDeprecated).deprecated === true;
   return {
     value: prop.property,
-    info: prop.description ?? '',
+    valueClassName: isDeprecated ? 'line-through' : undefined,
+    info: isDeprecated ? [deprecatedLabel, description].filter(Boolean).join(' — ') : description,
     data: prop,
     children: []
   };
 };
 
-const PropertyInfo = ({ property }: { property?: WsPropertyMeta }) => {
+const PropertyInfo = ({ property }: { property?: WsPropertyMetaWithOptionalDeprecated }) => {
   const { t } = useTranslation();
   if (!property) {
     return null;

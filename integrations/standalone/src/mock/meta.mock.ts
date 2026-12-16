@@ -2,6 +2,7 @@ import type { JavaType, WebServiceIcon, WsPropertyMeta } from '@axonivy/webservi
 
 export const META_PROPS = [
   {
+    deprecated: false,
     property: 'jakarta.xml.ws.client.connectionTimeout',
     description:
       'Specifies the amount of time, in milliseconds, that the consumer will attempt to establish a connection before it times out.',
@@ -9,13 +10,14 @@ export const META_PROPS = [
     examples: ['10000', '60000']
   },
   {
+    deprecated: false,
     property: 'proxy.host',
     description: 'The name of the proxy server. Used by the ch.ivyteam.ivy.webservice.exec.cxf.feature.ProxyFeature',
     defaultValue: '',
     examples: []
   },
-  { property: 'username', description: 'The username used to authenticate on the remote web service', defaultValue: '', examples: [] },
-  { property: 'password', description: 'The password used to authenticate on the remote web service', defaultValue: '', examples: [] }
+  { deprecated: false, property: 'username', description: 'The username used to authenticate on the remote web service', defaultValue: '', examples: [] },
+  { deprecated: false, property: 'password', description: 'The password used to authenticate on the remote web service', defaultValue: '', examples: [] }
 ] as const satisfies WsPropertyMeta[];
 
 export const META_FEATURES = [
