@@ -42,7 +42,7 @@ export const AddWebServiceDialog = ({ table, children }: { table: Table<DataTabl
           <TooltipContent>{shortcut.label}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <DialogContent>
+      <DialogContent finalFocus={false}>
         <AddDialogContent table={table} closeDialog={() => onAddDialogOpenChange(false)} />
       </DialogContent>
     </Dialog>
