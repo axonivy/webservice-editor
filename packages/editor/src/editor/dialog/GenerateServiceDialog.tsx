@@ -54,7 +54,7 @@ export const GenerateServiceDialog = ({ children }: { children: ReactNode }) => 
           <TooltipContent>{t('dialog.generateService.title')}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <DialogContent onCloseAutoFocus={e => e.preventDefault()}>
+      <DialogContent finalFocus={false}>
         <GenerateDialogContent closeDialog={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
